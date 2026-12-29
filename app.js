@@ -50,6 +50,30 @@ S.links.filter(l=>l.show!==false).forEach((l,i)=>{const ok=!l.copy&&/^(https?:\/
 onLang(()=>{$('.ro').textContent=T(S.role);$('nav h2 span').textContent=T(W.contents)});
 const btn=(cls,html,label,f)=>{const b=el(cls,html,'button');b.type='button';b.onclick=e=>{buzz(6);if(e.detail)b.blur();f(e)};if(label)onLang(()=>b.setAttribute('aria-label',T(label)));return b};
 
+/* ---------- Behind the edits: подпись и оборудование, всё берётся из config.js ---------- */
+Object.assign(W,{top:{en:'Back to top',ru:'Наверх'}});
+const GEAR={cpu:'M6.5 6.5h11v11h-11zM10 10h4v4h-4zM9 3v3.5M15 3v3.5M9 17.5V21M15 17.5V21M3 9h3.5M3 15h3.5M17.5 9H21M17.5 15H21',gpu:'M2.5 5v14M2.5 7H21.5v9H2.5M6 16v2.5h7V16M10.2 11.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0zM18.2 11.5a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0z',board:'M4 3.5h16v17H4zM7.5 7h5v5h-5zM16 7v7M7.5 16.5h6M7.5 14.5h3',ram:'M2.5 7.5h19v8h-19zM6 10v3M10 10v3M14 10v3M18 10v3M5 15.5V18M9 15.5V18M15 15.5V18M19 15.5V18',cooler:'M3 14h18v6H3zM7 14V8.5a4 4 0 0 1 8 0M17 14V9M7 17h.01M12 17h.01M17 17h.01M15 6h4v3h-4z',power:'M3 5h18v14H3zM11 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM16.5 8.5l-2 4h3l-2 3.5',monitor:'M2.5 4.5h19v12h-19zM12 16.5V20M8 20h8',mouse:'M12 3a5.5 5.5 0 0 1 5.5 5.5v7a5.5 5.5 0 0 1-11 0v-7A5.5 5.5 0 0 1 12 3zM12 6.5v4',keyboard:'M2.5 7h19v10.5h-19zM6 10.3h.01M9 10.3h.01M12 10.3h.01M15 10.3h.01M18 10.3h.01M7.5 14.2h9',headset:'M4 15v-3a8 8 0 0 1 16 0v3M4 13.5h3.5v6H4zM16.5 13.5H20v6h-3.5z',mic:'M12 3a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-7 0v-4A3.5 3.5 0 0 1 12 3zM5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M8.5 20.5h7',gamepad:'M7.5 7h9c3 0 5 3.5 5 8 0 3.5-3 4-4.5 1.5l-1-1.5H8l-1 1.5C5.5 19 2.5 18.5 2.5 15c0-4.5 2-8 5-8zM8 9.5v3M6.5 11h3M16 10h.01M17.5 12h.01',drive:'M2.5 8.5h17v7h-17zM19.5 10.5h2v3h-2M6 11h4v2H6zM13 11h3v2h-3z',case:'M5 3h14v17H5zM5 7h14M8.5 10h7v6.5h-7zM8 20v1.5M16 20v1.5M8 5h.01',fan:'M3.5 3.5h17v17h-17zM13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM12 10.5c-2.5-1-2-4 .5-4.5M13.4 12.8c.4 2.6-2.5 3.7-4.2 1.9M10.7 13c-2.3 1.3-4.5-.8-3.7-3.1M13.3 11.2c2-1.7 4.6 0 4.2 2.4',hub:'M8.5 13h7v6.5h-7zM12 13v-2.5M8.8 8a4.5 4.5 0 0 1 6.4 0M6 5.2a8.5 8.5 0 0 1 12 0M12 16.2h.01',screen:'M7 2.5h10v19H7zM9.5 5.5h5v10h-5zM11 18.5h2',cable:'M7 3v4M12 3v4M17 3v4M4.5 7h15v4.5h-15zM8 11.5V16a5 5 0 0 0 5 5M12 11.5V15a2 2 0 0 0 2 2h1M16 11.5v2'};
+const behind=()=>{const b=S.behind,R=$('#be');if(!b||b.show===false)return;R.hidden=false;
+ const cv='<canvas aria-hidden="true"></canvas>';
+ R.innerHTML=`<canvas id="bh" aria-hidden="true"></canvas><h2 class="bt"><i lang="ja">舞台裏</i><b></b></h2><div class="me"><div class="av"><i><img src="${safe(b.avatar)}" alt="" width="480" height="480" loading="lazy" decoding="async" draggable="false"></i></div><div class="wh"><h3></h3><p></p></div></div><div class="gr"></div><footer><span class="lg">${cv}</span></footer>`;
+ $('.av',R).prepend(sheetOf('sw','#f1ebdf'));const gr=$('.gr',R);
+ (b.gear||[]).forEach((g,i)=>{const e=el('g g'+(i+1),'<h3></h3><ul></ul>');onLang(()=>$('h3',e).innerHTML=`<s>${two(i+1)} /</s> ${safe(T(g.title))}`);for(const[k,n,t]of g.items||[]){const li=el('r',(GEAR[k]?G(GEAR[k],1.4):'<i></i>')+`<b>${safe(n)}</b>`+(t?`<small>${safe(t).replace(/ · /g,'\u00a0· ')}</small>`:''),'li');$('ul',e).append(li)}gr.append(e)});
+ onLang(()=>{$('.bt b',R).textContent=T(b.title);$('.wh h3',R).textContent=T(b.name);$('.wh p',R).innerHTML=(b.lines||[]).map(l=>`<span>${safe(T(l)).replace(' · ',' <u>·</u> ')}</span>`).join('')});
+ const up=btn('up','',null,()=>scrollTo({top:0,behavior:still?'auto':'smooth'}));onLang(()=>up.innerHTML=`<span>${T(W.top)}</span>`+G('M12 20V5M5.5 11.5L12 5l6.5 6.5',1.6));$('footer',R).append(up);
+ /* логотип и растр вокруг аватарки на canvas, растр берёт цвет открытого эдита */
+ const im=$('.lg img'),lc=$('footer .lg',R),bh=$('#bh'),logo2=()=>{if(!im.naturalWidth||!lc.offsetWidth)return;const w=lc.offsetWidth,h=lc.offsetHeight,x=area($('canvas',lc),w,h),k=Math.min(w/857,h/374);x.drawImage(im,0,(h-374*k)/2,857*k,374*k)};
+ const paint=()=>{const w=R.clientWidth,h=bh.offsetHeight,a=$('.av',R),t=$('.wh',R),r=a.getBoundingClientRect(),c=bh.getBoundingClientRect(),clear=[[t,8,6],[$('.bt i',R),8,7],[$('.bt b',R),8,7],[$('.gr',R),10,8]].map(([n,p,q])=>{const b=n.getBoundingClientRect();return[b.left-c.left-p,b.top-c.top-q,b.right-c.left+p,b.bottom-c.top+q]});if(!w||!h)return;const x=area(bh,c.width,h),g=innerWidth>999?Math.max(13,innerHeight*.0139):9.5,X=r.left+r.width/2-c.left,Y=r.top+r.height/2-c.top,Q=r.width*.66;x.fillStyle=tint();x.globalAlpha=.62;x.beginPath();const edge=clear[3][0];
+  for(let y=g/2,n=0;y<h;y+=g,n++)for(let z=n&1?g:g/2;z<c.width;z+=g){const u=z-X,v=y-Y,d=Math.hypot(u,v),e=Math.max(0,1-Math.abs(d-Q)/(Q*1.05)),s=e*e*g*.32*(innerWidth>999?Math.max(0,Math.min(1,(edge-z)/(Q*.42))):1);if(s<.35)continue;const m=1+Math.sin(d*.024+Math.atan2(v,u)*3)*.022;const px=X+u*m,py=Y+v*m;if(clear.some(k=>px>k[0]&&px<k[2]&&py>k[1]&&py<k[3]))continue;x.moveTo(px+s,py);x.arc(px,py,s,0,6.283)}x.fill()};
+ const all=()=>{logo2();paint()};new ResizeObserver(all).observe(R);im.complete||im.addEventListener('load',logo2);let pt;new MutationObserver(()=>{clearTimeout(pt);pt=setTimeout(paint,820)}).observe(root,{attributes:true,attributeFilter:['style']});said.push(()=>requestAnimationFrame(all));document.fonts&&document.fonts.ready.then(all);
+ /* появление при прокрутке, один раз */
+ if(still||!window.IntersectionObserver||!R.animate)return;const E='cubic-bezier(.2,.8,.2,1)',wait=[...R.querySelectorAll('.bt,.av,.wh,.g,footer')];
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const x=e.target;io.unobserve(x);x.classList.remove('off');
+  if(x.matches('.av'))x.animate([{opacity:0,transform:'translate(-34%,24%) rotate(-20deg) scale(.66)'},{opacity:1,transform:'none'}],{duration:720,easing:'cubic-bezier(.65,0,.1,1)'});
+  else if(x.matches('.g')){$('h3',x).animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:560,easing:'cubic-bezier(.65,0,.1,1)'});[...x.querySelectorAll('.r')].forEach((r,j)=>r.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,delay:60+j*45,easing:E,fill:'backwards'}))}
+  else x.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:560,easing:E})}},{rootMargin:'0px 0px -6% 0px'});
+ for(const x of wait){x.classList.add('off');io.observe(x)}};
+try{behind()}catch(e){$('#be').hidden=true}
+
 /* ---------- эдиты и плеер ----------
    Видео показывает сам браузер. В памяти живут только текущий ролик и следующий, остальные это обложки.
    Если телефон или сеть не успевают, плеер сам берёт файл полегче. Если видео не загрузилось, остаётся обложка с кнопкой */
@@ -114,7 +138,7 @@ sk.setAttribute('role','slider');sk.tabIndex=0;sk.setAttribute('aria-valuemin',0
 const swipe=(o,area)=>{let id=null,x0,y0,t0,dx=0,vx=0,lx,lt,lock=false;area.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,a'))return;id=e.pointerId;x0=lx=e.clientX;y0=e.clientY;t0=lt=e.timeStamp;dx=vx=0;lock=false});
  addEventListener('pointermove',e=>{if(e.pointerId!=id)return;dx=e.clientX-x0;if(!lock){if(Math.abs(dx)<9&&Math.abs(e.clientY-y0)<9)return;if(Math.abs(dx)<Math.abs(e.clientY-y0)){id=null;return}lock=true;try{area.setPointerCapture(id)}catch{}}const dt=Math.max(1,e.timeStamp-lt);vx=vx*.6+(e.clientX-lx)/dt*.4;lx=e.clientX;lt=e.timeStamp;o.move(dx)});
  const up=e=>{if(e.pointerId!=id)return;id=null;if(!lock){if(e.type=='pointerup'&&e.timeStamp-t0<500)o.tap(e);return}const far=e.type!='pointercancel'&&(Math.abs(dx)>area.clientWidth*.22||Math.abs(vx)>.45);o.end(far?(dx<0?1:-1):0)};addEventListener('pointerup',up);addEventListener('pointercancel',up)};
-addEventListener('keydown',e=>{if($('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='ArrowRight')step(1);else if(e.key=='ArrowLeft')step(-1);else if(e.key==' '&&!e.target.closest('button,a')){e.preventDefault();if(!e.repeat)toggle()}});
+addEventListener('keydown',e=>{if($('dialog[open]')||scrollY>innerHeight*.6||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='ArrowRight')step(1);else if(e.key=='ArrowLeft')step(-1);else if(e.key==' '&&!e.target.closest('button,a')){e.preventDefault();if(!e.repeat)toggle()}});
 
 /* ---------- киноплёнка ---------- */
 const st=$('#st'),ht=$('#ht'),h1=$('h1 .t'),wide=()=>innerWidth>999,RAMP='cubic-bezier(.7,0,.08,1)';
@@ -129,7 +153,6 @@ const centre=(i,soft)=>{if(tk.scrollWidth<=tk.clientWidth+2)return;own=performan
 /* плёнку толкнули пальцем: открывается кадр, который остановился посередине */
 let held=false;const settle=()=>{clearTimeout(ft);if(!hand||held||performance.now()<own)return;ft=setTimeout(()=>{if(held||performance.now()<own)return;hand=false;const m=tk.scrollLeft+tk.clientWidth/2;let k=0,d=1e9;fs.forEach((b,i)=>{const x=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(x<d){d=x;k=i}});k==cur?centre(k,true):go(k)},150)};
 tk.addEventListener('touchstart',()=>{held=hand=true;own=0},{passive:true});for(const n of['touchend','touchcancel'])tk.addEventListener(n,()=>{held=false;settle()},{passive:true});tk.addEventListener('scroll',settle,{passive:true});
-tk.addEventListener('wheel',e=>{if(tk.scrollWidth>tk.clientWidth+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();tk.scrollLeft+=e.deltaY}},{passive:false});
 
 /* ---------- коллаж: три раскладки по кругу, размеры считаются от свободного места рядом с видео ---------- */
 let now=null;const numbers=e=>!!(e.views||e.likes||e.saves||e.tiktok);

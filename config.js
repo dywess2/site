@@ -23,6 +23,57 @@ window.SITE = {
     { icon: 'email',     title: { en: 'Email', ru: 'Почта' }, note: { en: 'Tap to copy', ru: 'Скопировать' }, copy: 'dywessedits@gmail.com' },
   ],
 
+  /* НИЖНЯЯ СЕКЦИЯ BEHIND THE EDITS
+     Подпись с аватаркой и оборудование. Чтобы убрать секцию целиком, поменяй show: true на show: false */
+  behind: {
+    show: true,
+    title: 'Behind the edits',
+    avatar: 'assets/avatar.webp',
+    name: 'DYWESS',
+    lines: [
+      { en: 'Motion Designer · Gacha & Anime Editor', ru: 'Моушн-дизайнер · Эдитор по гаче и аниме' },
+      { en: 'Tashkent, Uzbekistan', ru: 'Ташкент, Узбекистан' },
+      'After Effects / Photoshop',
+    ],
+    /* Каждая строка: значок, название, мелкая подпись под ним (можно оставить пустой).
+       Значки: cpu gpu board ram cooler power monitor mouse keyboard headset mic gamepad drive case fan hub screen cable */
+    gear: [
+      { title: { en: 'System', ru: 'Система' }, items: [
+        ['cpu', 'AMD Ryzen 9 9950X3D', ''],
+        ['gpu', 'MSI RTX 5070 Ti 16G Gaming Trio OC', 'Frieren Edition'],
+        ['board', 'Gigabyte B850 AORUS ELITE WIFI7 ICE', ''],
+        ['ram', 'V-COLOR Manta XSKY', '2×16GB DDR5-6000 CL30'],
+        ['cooler', 'TRYX Panorama SE 360', ''],
+        ['power', 'AORUS AE1000PM ICE', '1000W'],
+      ] },
+      { title: { en: 'Displays', ru: 'Мониторы' }, items: [
+        ['monitor', 'Gigabyte MO34WQC2', '34" OLED · 3440×1440 · 240Hz'],
+        ['monitor', '34" UWQHD VA', '180Hz'],
+        ['monitor', 'Redmi 27" IPS', '165Hz'],
+      ] },
+      { title: { en: 'Peripherals', ru: 'Периферия' }, items: [
+        ['mouse', 'Logitech G Pro X Superlight 2', ''],
+        ['keyboard', 'GravaStar K1', ''],
+        ['headset', 'SteelSeries Arctis Nova Pro', ''],
+        ['mic', 'FIFINE AM8', ''],
+        ['gamepad', 'Flydigi Apex 5', ''],
+      ] },
+      { title: { en: 'Storage', ru: 'Накопители' }, items: [
+        ['drive', 'Samsung 990 Pro', '1TB'],
+        ['drive', 'WD SN7100', '2TB'],
+        ['drive', 'Lexar', '500GB'],
+      ] },
+      { title: { en: 'Build', ru: 'Сборка' }, items: [
+        ['case', 'Lian Li O11 Vision Compact White', ''],
+        ['fan', '8× Lian Li TL FLEX / TL LCD FLEX', ''],
+        ['hub', 'L-Wireless Controller', ''],
+        ['screen', 'Lian Li 8.8" Internal Display', ''],
+        ['cable', 'Strimer Wireless 24-pin', ''],
+        ['cable', 'Strimer Wireless 16-8', '12V-2x6'],
+      ] },
+    ],
+  },
+
   /* ЭДИТЫ. Порядок на киноплёнке такой же, как здесь, номера ставятся сами. Их может быть сколько угодно.
 
      Обязательно:
