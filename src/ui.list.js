@@ -1,0 +1,6 @@
+export default {
+  "app.js": "51179c7aa926d1b5f4439ccdabe9159eaaae584e87fd568b3ee4422405084eeb",
+  "app.css": "3933b1a65b62281c24468f88cff4ad93c914c8a22c784e1406a7568270d0edab",
+  "index.html": "55d1730da2219b66a2524d093d0406f70a6ee6da47a0c0a91c7ccc2b4281cfd2",
+  "map.json": "c534c9888c2f6b6374e7b682ee6ee9000916ff1cebcd72a7e192c3030c46963b"
+};

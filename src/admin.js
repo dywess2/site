@@ -163,7 +163,10 @@ export default {
     if (url.hostname !== env.HOST) return new Response(null, { status: 404, headers: SAFE });
     const me = await who(req, env);
     if (!me.email) return new Response(me.status === 503 ? 'Вход ещё не настроен.' : 'Нет доступа.', { status: me.status, headers: { ...SAFE, 'content-type': 'text/plain; charset=utf-8' } });
-    if (FILES[path] && req.method === 'GET') return new Response(UI[FILES[path][0]], { headers: { ...SAFE, 'content-type': FILES[path][1] + '; charset=utf-8' } });
+    if (FILES[path] && req.method === 'GET') {
+      const page = await UI(FILES[path][0], env).catch(e => console.log('ui', e.message));
+      return page ? new Response(page, { headers: { ...SAFE, 'content-type': FILES[path][1] + '; charset=utf-8' } }) : new Response('Страница панели не загрузилась. Обнови через минуту.', { status: 503, headers: { ...SAFE, 'content-type': 'text/plain; charset=utf-8' } });
+    }
     if (!path.startsWith('/api/')) return new Response(null, { status: 404, headers: SAFE });
     spend([], 1);
     try {

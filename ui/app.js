@@ -204,7 +204,7 @@ const map = (rows, total, list) => {
   list.addEventListener('pointerover', e => { const li = e.target.closest('li'); on = li ? li.dataset.v : null; draw(); }); list.addEventListener('pointerleave', () => { on = null; draw(); });
   const zoom = f => { const w = c.clientWidth, q = c.clientHeight, was = z; z = Math.max(1, Math.min(8, z * f)); const r = z / was; ox = w / 2 - (w / 2 - ox) * r; oy = q / 2 - (q / 2 - oy) * r; box.classList.toggle('zoomed', z > 1); draw(); };
   const sc = h('canvas'); box.append(h('div.scale', null, 'меньше', sc, 'больше', h('div.zoom', null, h('button', { type: 'button', 'aria-label': 'Отдалить карту', onclick: () => zoom(1 / 1.7) }, '−'), h('button', { type: 'button', 'aria-label': 'Приблизить карту', onclick: () => zoom(1.7) }, '+')))); fit(() => { const [x, w, q] = area(sc); for (let i = 0; i < w; i++) { x.fillStyle = mix(i / w); x.fillRect(i, 0, 1, q); } });
-  fit(draw); (async () => { try { world ||= await fetch('/map.json').then(r => r.json()); paths = Object.entries(world.c).map(([k, v]) => [k, new Path2D(v)]); draw(); } catch { box.append(h('p.soft', null, 'Карта не загрузилась, цифры есть в списке стран.')); } })();
+  fit(draw); (async () => { try { world ||= await fetch('/map.json').then(r => r.json()); paths = Object.entries(world.c).map(([k, v]) => { const p = new Path2D(), m = new DOMMatrix([.2, 0, 0, .2, 0, 0]); for (const r of v.split('|')) p.addPath(new Path2D(r), m); return [k, p]; }); draw(); } catch { box.append(h('p.soft', null, 'Карта не загрузилась, цифры есть в списке стран.')); } })();
   return box;
 };
 

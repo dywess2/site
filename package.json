@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "dist": "wrangler deploy --dry-run --outdir dist/api -c wrangler.api.jsonc && wrangler deploy --dry-run --outdir dist/admin -c wrangler.admin.jsonc",
+    "dist": "node pack.mjs",
     "test": "npm run dist && node test/run.mjs",
     "deploy": "wrangler deploy -c wrangler.api.jsonc && wrangler deploy -c wrangler.admin.jsonc"
   },
