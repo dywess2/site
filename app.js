@@ -61,7 +61,7 @@ let q=slow()||navigator.deviceMemory<=2?0:desk?2:1;{const a=['lite','phone','ful
 const slots=L.map((e,i)=>({i,e,el:null,v:null,old:null,ok:false,bad:false,from:0,t0:0}));
 const box=i=>{const s=slots[i];if(!s.el){s.el=el('w');const m=s.im=new Image;m.decoding='async';m.alt='';m.draggable=false;m.src=s.e.poster;s.el.append(m)}return s.el};
 const kill=v=>{if(!v)return;v.dead=true;v.pause();v.remove();v.removeAttribute('src');v.load()},drop=s=>{kill(s.v);kill(s.old);s.v=s.old=null;s.ok=s.bad=false};
-let cur=0,mute=true,wish=false,want=!still&&!cn.saveData,busy=false,first=true,waits=0,bad=0,seen=null,moved=0;
+let cur=0,mute=true,wish=false,want=!still&&!cn.saveData,busy=false,waits=0,bad=0,seen=null,moved=0;
 const make=(s,from=0)=>{if(s.v)return;box(s.i);const v=s.v=document.createElement('video');s.from=from;s.ok=s.bad=false;s.t0=performance.now();let k=q;
  v.className='wv';v.muted=v.defaultMuted=v.playsInline=true;for(const a of['muted','playsinline','webkit-playsinline'])v.setAttribute(a,'');v.disableRemotePlayback=true;v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');v.style.opacity=0;
  const mine=()=>s.v==v&&!v.dead;
@@ -75,8 +75,8 @@ const make=(s,from=0)=>{if(s.v)return;box(s.i);const v=s.v=document.createElemen
  s.el.append(v);if(left.length)v.src=left[0];else{s.bad=true;emit('failed',s)}};
 const start=s=>{const v=s.v,p=v.play();p&&p.catch(e=>{if(s.v!=v||e&&(e.name=='AbortError'||e.name=='NotSupportedError'))return;if(!v.muted){/* звук без касания запрещён: играем тихо и вернём звук при следующем касании */mute=true;v.muted=true;const r=v.play();r&&r.catch(()=>{});emit('sound',s)}else emit('blocked',s)})};
 const sync=()=>{for(const s of slots)if(s.v&&(s.i!=cur||!want||busy||document.hidden)){s.v.muted=true;s.v.pause()}
- const s=slots[cur];if(want&&!busy&&!document.hidden){if(s.bad)drop(s);make(s,first?s.e.posterTime||0:0);if(s.v&&!s.bad){s.v.muted=mute;start(s)}}};
-const time=()=>{const s=slots[cur];return s.v&&s.ok?s.v.currentTime:s.v?s.from:first?s.e.posterTime||0:0},length=()=>{const v=slots[cur].v;return v&&v.duration>0&&isFinite(v.duration)?v.duration:0},frac=()=>length()?Math.min(1,time()/length()):0,playing=()=>{const v=slots[cur].v;return!!(v&&want&&!v.paused&&!v.ended)};
+ const s=slots[cur];if(want&&!busy&&!document.hidden){if(s.bad)drop(s);make(s,0);if(s.v&&!s.bad){s.v.muted=mute;start(s)}}};
+const time=()=>{const s=slots[cur];return s.v&&s.ok?s.v.currentTime:s.v?s.from:0},length=()=>{const v=slots[cur].v;return v&&v.duration>0&&isFinite(v.duration)?v.duration:0},frac=()=>length()?Math.min(1,time()/length()):0,playing=()=>{const v=slots[cur].v;return!!(v&&want&&!v.paused&&!v.ended)};
 const lower=()=>{const s=slots[cur];waits=bad=0;seen=null;if(!q||!s.v||s.old||s.bad)return;q--;if(s.e.files[q]==s.e.files[q+1])return;const t=s.ok?s.v.currentTime:s.from;s.old=s.v;s.v=null;s.old.pause();make(s,t);sync()};
 setInterval(()=>{const s=slots[cur],v=s.v;if(!v||document.hidden||busy)return;if(want&&!s.ok&&!s.bad&&performance.now()-s.t0>7000){lower();return}if(v.paused||!s.ok){seen=null;return}
  const g=v.getVideoPlaybackQuality&&v.getVideoPlaybackQuality();if(g){if(seen&&seen.v==v){const all=g.totalVideoFrames-seen.a,lost=g.droppedVideoFrames-seen.d;if(all>20&&lost/all>.18){if(++bad>2)lower()}else if(bad)bad--}seen={v,a:g.totalVideoFrames,d:g.droppedVideoFrames}}
@@ -85,7 +85,7 @@ setInterval(()=>{const s=slots[cur],v=s.v;if(!v||document.hidden||busy)return;if
 document.addEventListener('visibilitychange',sync);
 let kicked=null;const kick=e=>{if(wish&&mute&&want){kicked=e;mute=false;sync();emit('sound',slots[cur])}else if(want&&!playing()&&!slots[cur].bad){kicked=e;sync()}};addEventListener('pointerup',e=>{if(!(e.target.closest&&e.target.closest('.snd,.ply,.big,#sk')))kick(e)});
 addEventListener('pagehide',()=>slots.forEach(drop));addEventListener('pageshow',e=>{if(e.persisted)sync()});
-let kt;const go=(i,dir)=>{i=(i%N+N)%N;if(i==cur)return;const old=cur;cur=i;first=false;waits=bad=0;seen=null;moved=performance.now();const s=slots[i];if(s.v&&s.ok&&s.v.currentTime>.05){try{s.v.currentTime=0}catch{}}s.from=0;box(i);emit('go',s,slots[old],dir||(i>old?1:-1));sync();clearTimeout(kt);kt=setTimeout(()=>{for(const s of slots)if(s.v&&s.i!=cur&&s.i!=(cur+1)%N)drop(s)},1100);for(const d of[1,-1])new Image().src=L[(cur+d+N)%N].poster};
+let kt;const go=(i,dir)=>{i=(i%N+N)%N;if(i==cur)return;const old=cur;cur=i;waits=bad=0;seen=null;moved=performance.now();const s=slots[i];if(s.v&&s.ok&&s.v.currentTime>.05){try{s.v.currentTime=0}catch{}}s.from=0;box(i);emit('go',s,slots[old],dir||(i>old?1:-1));sync();clearTimeout(kt);kt=setTimeout(()=>{for(const s of slots)if(s.v&&s.i!=cur&&s.i!=(cur+1)%N)drop(s)},1100);for(const d of[1,-1])new Image().src=L[(cur+d+N)%N].poster};
 const step=d=>go(cur+d,d);
 const seek=p=>{const s=slots[cur];if(!s.v){make(s,0);return}const d=length();if(!d)return;moved=performance.now();s.v.currentTime=Math.max(0,Math.min(.985,p))*d;for(const f of ticks)f(p*d,p)};
 const sound=()=>{mute=!mute;wish=!mute;if(wish)want=true;sync();emit('sound',slots[cur])},toggle=()=>{want=!playing();sync();emit(want?'play':'pause',slots[cur])};
@@ -123,11 +123,12 @@ const tk=$('#tk'),fs=L.map((e,i)=>{const b=btn('',`<img src="${safe(e.mini)}" al
 const drawRing=()=>{const b=fs[cur],w=b.offsetWidth+6,h=b.offsetHeight+6,z=ring.style;z.left=b.offsetLeft-3+'px';z.top=b.offsetTop-3+'px';z.width=w+'px';z.height=h+'px';const x=area(ring,w,h);x.strokeStyle=color||tint();x.lineWidth=2;x.strokeRect(1,1,w-2,h-2)};
 const drawFilm=()=>{for(const c of holes){const b=c.getBoundingClientRect(),h=b.height,on=innerWidth>999?h/.7*.9:5,all=innerWidth>999?h/.7*2:11;if(!b.width)continue;const x=area(c,b.width,h);x.fillStyle='#4a453d';for(let i=0;i<b.width;i+=all)x.fillRect(i,0,on,h)}};
 /* цвет переливается от эдита к эдиту: дорожка и рамка на плёнке идут за ним */
-let ct;const norm=el('','','canvas').getContext('2d');const blend=()=>{cancelAnimationFrame(ct);const t0=performance.now(),f=()=>{color=tint();drawP();drawRing();norm.fillStyle=color;const at=norm.fillStyle;norm.fillStyle=L[cur].color;const t=performance.now()-t0;if(t<100||at!=norm.fillStyle&&t<4000)ct=requestAnimationFrame(f)};f()};
+let ct;const norm=el('','','canvas').getContext('2d');const blend=()=>{cancelAnimationFrame(ct);const t0=performance.now(),f=()=>{color=tint();drawP();drawRing();norm.fillStyle=color;const at=norm.fillStyle;norm.fillStyle=L[cur].color;const t=performance.now()-t0;if(t<1000||at!=norm.fillStyle&&t<4000)ct=requestAnimationFrame(f);else if(t>950&&now)dots(1,now.o,1)};f()};
 const logo=$('.lg img'),lgc=$('.lg canvas'),drawLogo=()=>{const b=$('.lg');if(!logo.naturalWidth||!b.offsetWidth)return;const x=area(lgc,b.offsetWidth,b.offsetHeight),k=Math.min(b.offsetWidth/857,b.offsetHeight/374);x.drawImage(logo,(b.offsetWidth-857*k)/2,(b.offsetHeight-374*k)/2,857*k,374*k);logo.style.opacity=0};logo.complete?drawLogo():logo.addEventListener('load',drawLogo);
 const centre=(i,soft)=>{if(tk.scrollWidth<=tk.clientWidth+2)return;own=performance.now()+(soft?700:80);const b=fs[i];tk.scrollTo({left:b.offsetLeft+b.offsetWidth/2-tk.clientWidth/2,behavior:soft&&!still?'smooth':'auto'})};
 /* плёнку толкнули пальцем: открывается кадр, который остановился посередине */
-tk.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;hand=true;own=0});tk.addEventListener('scroll',()=>{if(!hand||performance.now()<own)return;clearTimeout(ft);ft=setTimeout(()=>{if(performance.now()<own)return;hand=false;const m=tk.scrollLeft+tk.clientWidth/2;let k=0,d=1e9;fs.forEach((b,i)=>{const x=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(x<d){d=x;k=i}});go(k)},150)},{passive:true});
+let held=false;const settle=()=>{clearTimeout(ft);if(!hand||held||performance.now()<own)return;ft=setTimeout(()=>{if(held||performance.now()<own)return;hand=false;const m=tk.scrollLeft+tk.clientWidth/2;let k=0,d=1e9;fs.forEach((b,i)=>{const x=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(x<d){d=x;k=i}});k==cur?centre(k,true):go(k)},150)};
+tk.addEventListener('touchstart',()=>{held=hand=true;own=0},{passive:true});for(const n of['touchend','touchcancel'])tk.addEventListener(n,()=>{held=false;settle()},{passive:true});tk.addEventListener('scroll',settle,{passive:true});
 tk.addEventListener('wheel',e=>{if(tk.scrollWidth>tk.clientWidth+2&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();tk.scrollLeft+=e.deltaY}},{passive:false});
 
 /* ---------- коллаж: три раскладки по кругу, размеры считаются от свободного места рядом с видео ---------- */
