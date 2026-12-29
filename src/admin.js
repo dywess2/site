@@ -1,6 +1,7 @@
 /* admin.dywess.com: панель. Ни один адрес, даже картинка, не отдаётся без проверки входа */
 import { who } from './access.js';
 import { catalog } from './catalog.js';
+import { COST } from './likes.js';
 import { rollup, settings, spend, trim, dayOf, hourOf, utcDay, NOW } from './rollup.js';
 import UI from './ui.gen.js';
 
@@ -80,23 +81,25 @@ const shape = x => {
   return { starts: n, manual: x.manual || 0, auto: n - (x.manual || 0), replays: x.replays || 0, avg: n ? x.tenths / 10 / n : 0, sound: x.sound || 0, full: x.full || 0, hold, done: hold[20] };
 };
 async function edits(env, r) {
-  const [rows, u] = await all(env, [
+  const [rows, u, lk] = await all(env, [
     [`SELECT id,${COLS} FROM edits WHERE day BETWEEN ?1 AND ?2 GROUP BY id`, r.a, r.b],
     [`SELECT substr(k,3) id,SUM(n) n FROM uq WHERE k>='e:' AND k<'e;' AND ${UNIQ} GROUP BY k`, r.a, r.b, r.h],
+    ['SELECT edit id,n FROM like_counts'],
   ]);
-  return { edits: rows.map(x => ({ id: x.id, ...shape(x), viewers: u.find(y => y.id === x.id)?.n || 0 })) };
+  return { edits: rows.map(x => ({ id: x.id, ...shape(x), likes: lk.find(y => y.id === x.id)?.n || 0, viewers: u.find(y => y.id === x.id)?.n || 0 })) };
 }
 async function edit(env, r, id) {
-  const [rows, u, days, pre] = await all(env, [
+  const [rows, u, days, pre, lk] = await all(env, [
     [`SELECT ${COLS} FROM edits WHERE id=?3 AND day BETWEEN ?1 AND ?2`, r.a, r.b, id],
     [`SELECT SUM(n) n FROM uq WHERE k=?4 AND ${UNIQ}`, r.a, r.b, r.h, 'e:' + id],
     ['SELECT day,starts,manual FROM edits WHERE id=?3 AND day BETWEEN ?1 AND ?2', r.a, r.b, id],
     [`SELECT ${COLS} FROM edits WHERE id=?3 AND day BETWEEN ?1 AND ?2`, r.pa, r.pb, id],
+    ['SELECT n FROM like_counts WHERE edit=?1', id],
   ]);
   const series = [];
   for (let d = r.a; d <= r.b; d++) { const x = days.find(y => y.day === d); series.push({ d: iso(d), starts: x?.starts || 0, manual: x?.manual || 0 }); }
   /* по эдитам нет почасовых цифр, поэтому сравниваем только завершённые периоды */
-  return { ...shape(rows[0]), viewers: u[0].n || 0, prev: r.prev && r.b < r.today ? shape(pre[0]) : null, series };
+  return { ...shape(rows[0]), viewers: u[0].n || 0, likes: lk[0]?.n || 0, prev: r.prev && r.b < r.today ? shape(pre[0]) : null, series };
 }
 
 async function socials(env, r) {
@@ -114,6 +117,33 @@ async function socials(env, r) {
   return { links: n.map(x => ({ id: x.id, n: x.n, people: u.find(y => y.id === x.id)?.n || 0, prev: r.prev ? pn.find(y => y.id === x.id)?.n || 0 : null, series: by[x.id] })),
     gone: r.prev ? pn.filter(x => !n.some(y => y.id === x.id)) : [], visitors: site[0].n || 0, clicks: sum[0].clicks, copies: sum[0].copies, slots: slots.map(([d, h]) => hourly ? { d: iso(d), h } : { d: iso(d) }) };
 }
+
+/* Реакции: лайки прямо из таблиц лайков, остальное из событий сайта. По дням, без часов */
+const LK = "SELECT edit id,SUM(added) added,SUM(removed) removed FROM like_days WHERE day BETWEEN ?1 AND ?2 GROUP BY edit";
+const AC = 'SELECT edit id,k,SUM(n) n FROM acts WHERE day BETWEEN ?1 AND ?2 GROUP BY edit,k';
+const PL = 'SELECT id,SUM(sound) sound,SUM("full") "full" FROM edits WHERE day BETWEEN ?1 AND ?2 GROUP BY id';
+const KEYS = ['added', 'removed', 'fav', 'share', 'copy', 'open', 'sound', 'full'];
+const blank = () => Object.fromEntries(KEYS.map(k => [k, 0]));
+const gather = (lk, ac, pl) => { const m = new Map(), of = id => { if (!m.has(id)) m.set(id, blank()); return m.get(id); }; for (const x of lk) Object.assign(of(x.id), { added: x.added, removed: x.removed }); for (const x of ac) if (KEYS.includes(x.k)) of(x.id)[x.k] = x.n; for (const x of pl) Object.assign(of(x.id), { sound: x.sound, full: x.full }); return m; };
+const add = m => { const o = blank(); for (const x of m.values()) for (const k of KEYS) o[k] += x[k]; return o; };
+async function reactions(env, r) {
+  const [total, lk, ac, pl, plk, pac, ppl, dl, da, dp, ppl2, people, site, viewers] = await all(env, [
+    ['SELECT edit id,n FROM like_counts'], [LK, r.a, r.b], [AC, r.a, r.b], [PL, r.a, r.b], [LK, r.pa, r.pb], [AC, r.pa, r.pb], [PL, r.pa, r.pb],
+    ['SELECT day,SUM(added) added,SUM(removed) removed FROM like_days WHERE day BETWEEN ?1 AND ?2 GROUP BY day', r.a, r.b],
+    ['SELECT day,k,SUM(n) n FROM acts WHERE day BETWEEN ?1 AND ?2 GROUP BY day,k', r.a, r.b],
+    ['SELECT day,SUM(sound) sound,SUM("full") "full" FROM edits WHERE day BETWEEN ?1 AND ?2 GROUP BY day', r.a, r.b],
+    ['SELECT edit id,COUNT(*) n FROM likes WHERE day BETWEEN ?1 AND ?2 GROUP BY edit', r.a, r.b],
+    ['SELECT COUNT(DISTINCT who) n FROM likes WHERE day BETWEEN ?1 AND ?2', r.a, r.b],
+    [`SELECT SUM(n) n FROM uq WHERE k='s' AND ${UNIQ}`, r.a, r.b, r.h],
+    [`SELECT substr(k,3) id,SUM(n) n FROM uq WHERE k>='e:' AND k<'e;' AND ${UNIQ} GROUP BY k`, r.a, r.b, r.h],
+  ]);
+  const now = gather(lk, ac, pl), num = (list, id) => list.find(x => x.id === id)?.n || 0, series = [];
+  for (const x of total) if (!now.has(x.id)) now.set(x.id, blank());
+  for (let d = r.a; d <= r.b; d++) series.push({ d: iso(d), ...blank(), ...(({ day, ...x }) => x)(dl.find(x => x.day === d) || {}), ...Object.fromEntries(da.filter(x => x.day === d && KEYS.includes(x.k)).map(x => [x.k, x.n])), ...(({ day, ...x }) => x)(dp.find(x => x.day === d) || {}) });
+  return { total: total.reduce((a, x) => a + x.n, 0), now: add(now), prev: r.prev && r.b < r.today ? add(gather(plk, pac, ppl)) : null, people: people[0].n, visitors: site[0].n || 0, series,
+    edits: [...now].map(([id, x]) => ({ id, ...x, likes: num(total, id), people: num(ppl2, id), viewers: num(viewers, id) })) };
+}
+const share = (a, b) => b ? Math.min(1, a / b) : 0;
 
 /* CSV открывается в Excel двойным нажатием: разделитель «;», кодировка с меткой */
 const cell = v => { v = typeof v === 'number' ? String(Math.round(v * 1000) / 1000).replace('.', ',') : String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -134,12 +164,17 @@ async function csv(env, r, kind, cat) {
   } else if (kind === 'socials') {
     const o = await socials(env, r);
     t = [['Ссылка', 'Клики', 'Уникальные', 'Конверсия', 'Доля кликов'], ...o.links.map(x => [link(x.id) ? [link(x.id).title, link(x.id).note].filter(Boolean).join(' ') : x.id, x.n, x.people, o.visitors ? x.people / o.visitors : 0, o.clicks ? x.n / o.clicks : 0]), ['Почта скопирована', o.copies, '', '', '']];
+  } else if (kind === 'reactions') {
+    const o = await reactions(env, r);
+    t = [['Эдит', 'Игра', 'Лайки сейчас', 'Новые лайки', 'Снятые лайки', 'Доля зрителей с лайком', 'В избранное', 'Нажали «поделиться»', 'Ссылка скопирована', 'Открыли по прямой ссылке', 'Включили звук', 'На весь экран'],
+      ...o.edits.sort((a, b) => b.likes - a.likes).map(x => [edit(x.id)?.name || x.id, edit(x.id)?.game || '', x.likes, x.added, x.removed, share(x.people, x.viewers), x.fav, x.share, x.copy, x.open, x.sound, x.full])];
   } else throw new Bad('Неизвестный отчёт.');
   return new Response('\ufeff' + t.map(x => x.map(cell).join(';')).join('\r\n') + '\r\n', { headers: { ...SAFE, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="dwsy-${kind}-${r.from}-${r.to}.csv"` } });
 }
 
 async function usage(env) {
-  const r = await env.DB.prepare('SELECT * FROM usage WHERE day>?1 ORDER BY day').bind(utcDay(Date.now()) - 14).run();
+  /* лайки идут мимо пачек событий, поэтому добавляются к расходу отдельно */
+  const r = await env.DB.prepare(`SELECT day,beacons+COALESCE((SELECT SUM(added+removed) FROM like_days l WHERE l.day=usage.day),0) beacons,panel,reads,writes+${COST * 2}*COALESCE((SELECT SUM(added+removed) FROM like_days l WHERE l.day=usage.day),0) writes FROM usage WHERE day>?1 ORDER BY day`).bind(utcDay(Date.now()) - 14).run();
   spend(r);
   return { day: utcDay(Date.now()), rows: r.results.map(x => ({ ...x, d: iso(x.day) })), size: r.meta?.size_after || 0, cap: Number(env.MAX_BEACONS || 35000), limits: { requests: 100000, reads: 5000000, writes: 100000, size: 500 * 1048576 } };
 }
@@ -186,7 +221,7 @@ export default {
       if (name === 'usage') return out({ ...(await usage(env)), settings: await settings(env) });
       await rollup(env, 45000);
       const r = await range(env, q), id = [name, r.a, r.b, r.p, q.get('id'), q.get('kind')].join('|'), t = ttl(r.n);
-      const job = { overview: () => overview(env, r), audience: () => audience(env, r), edits: () => edits(env, r), socials: () => socials(env, r), edit: () => edit(env, r, String(q.get('id')).slice(0, 60)) }[name];
+      const job = { overview: () => overview(env, r), audience: () => audience(env, r), edits: () => edits(env, r), socials: () => socials(env, r), reactions: () => reactions(env, r), edit: () => edit(env, r, String(q.get('id')).slice(0, 60)) }[name];
       if (name === 'export') return await csv(env, r, q.get('kind'), await catalog(env, true));
       if (!job) return out({ error: 'Не найдено.' }, 404);
       const v = await cached(id, t, async () => ({ ...(await job()), at: Date.now() }));

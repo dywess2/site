@@ -42,7 +42,7 @@ export const slug = p => String(p || '').split(/[?#]/)[0].split('/').pop().repla
 export function toCatalog(site) {
   const edits = [], links = [];
   for (const w of site.works || []) {
-    const id = slug(w.video);
+    const id = slug(w.id || w.video);   /* постоянный номер эдита; без строки id берётся имя видео */
     if (!id || edits.some(e => e.id === id)) continue;
     edits.push({ id, name: ru(w.name), game: ru(w.game), poster: String(w.mini || w.poster || ''), cover: String(w.poster || ''), color: /^#[0-9a-f]{3,8}$/i.test(w.color) ? w.color : '', off: w.show === false });
   }

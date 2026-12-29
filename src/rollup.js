@@ -29,6 +29,8 @@ const SQL = [
   `INSERT INTO edits(id,day,starts,manual,replays,tenths,sound,full,${H.map(h => 'h' + h)}) WITH ${E}
    SELECT id,day,SUM(c>=0 AND pc<0),SUM(c>=0 AND pc<0 AND man=1),SUM(c>=0 AND pc<0 AND rep=1),SUM(t),SUM(snd),SUM(ful),${H.map(h => `SUM(c=${h})-SUM(pc=${h})`)} FROM x WHERE true GROUP BY id,day
    ON CONFLICT(id,day) DO UPDATE SET ${['starts', 'manual', 'replays', 'tenths', 'sound', 'full', ...H.map(h => 'h' + h)].map(k => `${k}=${k}+excluded.${k}`)}`,
+  `INSERT INTO acts(day,edit,k,n) SELECT i.day,json_extract(j.value,'$[0]') e,json_extract(j.value,'$[1]') a,SUM(json_extract(j.value,'$[2]')) FROM inbox i, json_each(i.ev,'$.x') j WHERE i.ev IS NOT NULL AND ${WIN} GROUP BY i.day,e,a
+   ON CONFLICT(day,edit,k) DO UPDATE SET n=n+excluded.n`,
 ];
 
 let extra = { reads: 0, writes: 0, panel: 0 };
@@ -63,7 +65,8 @@ export async function settings(env) {
 /* Удаляет дни старше срока хранения. 0 значит хранить всё */
 export async function trim(env) {
   const { keep } = await settings(env);
-  const now = Date.now(), q = [env.DB.prepare('DELETE FROM usage WHERE day < ?1').bind(utcDay(now) - 60)];
-  if (keep > 0) for (const t of ['hourly', 'links', 'edits', 'dims', 'uq']) q.push(env.DB.prepare(`DELETE FROM ${t} WHERE day <= ?1`).bind(dayOf(now) - keep));
+  const now = Date.now(), q = [env.DB.prepare('DELETE FROM usage WHERE day < ?1').bind(utcDay(now) - 60),
+    env.DB.prepare('DELETE FROM like_guard WHERE day < ?1').bind(dayOf(now) - 1), env.DB.prepare('DELETE FROM like_salt WHERE day < ?1').bind(dayOf(now) - 1)];
+  if (keep > 0) for (const t of ['hourly', 'links', 'edits', 'dims', 'uq', 'like_days', 'acts']) q.push(env.DB.prepare(`DELETE FROM ${t} WHERE day <= ?1`).bind(dayOf(now) - keep));
   spend(await env.DB.batch(q));
 }

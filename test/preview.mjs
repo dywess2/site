@@ -1,0 +1,9 @@
+/* Пробная версия: страницы, замена адреса лайков, лайк от и до */
+import { Miniflare, Response } from 'miniflare'; import fs from 'fs'; import assert from 'assert'; import { parts } from './world.mjs';
+const H = 'dwsy-preview.dywess.workers.dev', S = process.env.SITE_DIR, mf = new Miniflare({ modules: true, scriptPath: 'dist/preview/preview.js', compatibilityDate: '2026-07-01', d1Databases: ['DB'], ratelimits: { PER_IP: { namespace_id: '1', simple: { limit: 60, period: 60 } }, TOTAL: { namespace_id: '2', simple: { limit: 1500, period: 60 } } }, bindings: { HOST: H, SITE: 'https://dywess.com', ORIGINS: 'https://' + H, REF: 'likes' },
+  outboundService: r => { const p = new URL(r.url).pathname.replace(/^\/dywess2\/site\/likes/, ''); return fs.existsSync(S + p) ? new Response(fs.readFileSync(S + p, 'utf8')) : new Response('', { status: 404 }); } });
+const db = await mf.getD1Database('DB'); for (const f of fs.readdirSync('migrations').sort()) for (const q of parts(fs.readFileSync('migrations/' + f, 'utf8'))) await db.prepare(q).run();
+const go = (p, o = {}) => mf.dispatchFetch('https://' + H + p, { redirect: 'manual', ...o, headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile', origin: 'https://' + H } });
+const html = await (await go('/?edit=hutao')).text(); assert.match(html, /DWSY_API=location\.origin/); assert.ok(!html.includes('pulse.js')); for (const f of ['app.js', 'hearts.js', 'config.js', 'style.css']) assert.equal((await go('/' + f + '?v=1')).status, 200, f);
+const r = await go('/works/hu-tao.mp4'); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), 'https://dywess.com/works/hu-tao.mp4');
+const l = await (await go('/like', { method: 'POST', body: JSON.stringify({ v: 'a'.repeat(32), e: 'hu-tao', on: 1 }) })).json(); assert.equal(l.n, 1); assert.equal((await (await go('/likes')).json()).n['hu-tao'], 1); console.log('ok   пробная версия'); await mf.dispose();

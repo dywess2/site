@@ -60,6 +60,10 @@ h1{font:var(--big);font-size:58px;letter-spacing:-.005em;text-wrap:balance}
 #page.new>*:nth-child(2){animation-delay:.05s}#page.new>*:nth-child(3){animation-delay:.1s}#page.new>*:nth-child(n+4){animation-delay:.14s}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 
+/* реакции */
+.facts{display:flex;flex-wrap:wrap;gap:18px 56px;margin-bottom:26px}
+.facts b{display:block;font:var(--big);font-size:76px}
+.facts span{display:block;margin-top:6px}
 /* показатели: нажатие меняет график */
 .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line)}
 .sum>*{position:relative;padding:15px 16px 16px;border-right:1px solid var(--line);min-width:0}
@@ -122,7 +126,7 @@ h2 a:hover{color:var(--ink)}
 .ed img,.ph{width:92px;height:92px;object-fit:cover;object-position:50% 30%;background:var(--key)}
 .ed h3{font:var(--big);font-size:29px;overflow-wrap:anywhere}
 .ed .k canvas{width:100%;height:52px}
-.st{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px}
+.st{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
 .st b{display:block;font:var(--big);font-size:27px;white-space:nowrap}
 .st span,.k span{display:block;color:var(--soft);font-size:12px;line-height:1.25;margin-top:4px}
 .st dt{display:none}
@@ -160,10 +164,12 @@ h2 a:hover{color:var(--ink)}
 #tip{position:fixed;z-index:50;left:0;top:0;pointer-events:none;background:var(--key);border:1px solid #57514a;padding:8px 11px;font-size:13px;line-height:1.4;max-width:240px}
 #tip b{font:var(--big);font-size:22px;display:block}
 
+.s8{grid-template-columns:repeat(8,minmax(0,1fr))}
 @media(min-width:1900px){.cols{gap:44px 56px}.plot canvas{height:410px}.sum b{font-size:58px}.map canvas{max-height:620px}}
 @media(min-width:2300px){#page[data-v=home]{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:34px 64px;align-items:start}#page[data-v=home] .sum{grid-column:1/-1}#page[data-v=home] .cols{grid-template-columns:repeat(2,minmax(0,1fr))}#page[data-v=home] .plot{border-top:0;padding-top:0}#page[data-v=home] .plot canvas{height:clamp(480px,58vh,820px)}.c2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.map canvas{max-height:none}#page{font-size:15px}.set{grid-template-columns:300px minmax(0,760px)}}
 @media(max-width:1480px){.ed a{grid-template-columns:92px minmax(140px,1fr) 120px minmax(0,3.4fr)}.st{grid-template-columns:repeat(5,minmax(0,1fr))}.cols:not(.c2){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:1180px){.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum>*:nth-child(3){border-right:0}.sum>*:nth-child(n+4){border-top:1px solid var(--line)}.c2{grid-template-columns:minmax(0,1fr)}.ed .k{display:none}.ed a{grid-template-columns:92px minmax(120px,1fr) minmax(0,3fr)}.so button{grid-template-columns:28px minmax(110px,1.3fr) repeat(4,minmax(62px,.7fr)) 74px}.so .g{display:none}}
+@media(max-width:1480px){.s8{grid-template-columns:repeat(4,minmax(0,1fr))}.s8>*:nth-child(4){border-right:0}.s8>*:nth-child(n+5){border-top:1px solid var(--line)}}
+@media(max-width:1180px){.sum.s8>*:nth-child(3){border-right:1px solid var(--line)}.sum.s8>*:nth-child(4){border-top:0}.sum.s8{grid-template-columns:repeat(4,minmax(0,1fr))}.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum>*:nth-child(3){border-right:0}.sum>*:nth-child(n+4){border-top:1px solid var(--line)}.c2{grid-template-columns:minmax(0,1fr)}.ed .k{display:none}.ed a{grid-template-columns:92px minmax(120px,1fr) minmax(0,3fr)}.so button{grid-template-columns:28px minmax(110px,1.3fr) repeat(4,minmax(62px,.7fr)) 74px}.so .g{display:none}}
 @media(max-width:860px){
 :root{--p:16px}
 main{margin:0;padding:calc(64px + env(safe-area-inset-top)) var(--p) calc(96px + env(safe-area-inset-bottom))}
@@ -174,7 +180,7 @@ main{margin:0;padding:calc(64px + env(safe-area-inset-top)) var(--p) calc(96px +
 #live{margin:0 0 0 auto;display:flex;align-items:center;gap:6px}
 #live b{font-size:22px;gap:7px}
 #live .long{display:none}
-#menu{position:fixed;inset:auto 0 0;margin:0;grid-template-columns:repeat(5,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
+#menu{position:fixed;inset:auto 0 0;margin:0;grid-template-columns:repeat(6,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
 #menu a{flex-direction:column;justify-content:center;gap:4px;height:60px;padding:0;font-size:11px}
 #menu canvas{left:50%;top:-1px;width:36px;height:2px;margin-left:-18px}
 #top{margin-bottom:18px;gap:14px}
@@ -185,7 +191,7 @@ h1{font-size:44px}
 .dates{padding:6px 16px 0;justify-content:flex-start}
 .dates .field{width:142px}.field,.btn{height:46px}
 .sort .chips{width:calc(100% + 32px);margin:0 -16px;max-width:none}
-.sum{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -16px}
+.sum,.sum.s8{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -16px}.facts{gap:14px 32px}.facts b{font-size:56px}
 .sum>*{border-top:1px solid var(--line)!important}
 .sum>*:nth-child(n){border-right:1px solid var(--line)}.sum>*:nth-child(2n){border-right:0}
 .sum>*:nth-child(-n+2){border-top:0!important}

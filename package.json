@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dist": "node pack.mjs",
-    "test": "npm run dist && node test/run.mjs",
+    "test": "npm run dist && node test/run.mjs && node test/likes.mjs",
     "deploy": "wrangler deploy -c wrangler.api.jsonc && wrangler deploy -c wrangler.admin.jsonc"
   },
   "devDependencies": {
