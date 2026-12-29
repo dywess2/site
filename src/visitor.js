@@ -1,6 +1,6 @@
 /* Что можно честно узнать из заголовков запроса. Сам User-Agent никуда не записывается */
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pagespeed|curl|wget|python|axios|node-fetch|okhttp|go-http|java\/|monitor|uptime/i;
-export const isBot = ua => !ua || ua.length < 20 || BOT.test(ua);
+export const isBot = ua => !ua || ua.length < 20 || BOT.test(ua.replace(/cubot/ig, ''))  /* CUBOT это марка телефонов */;
 
 export function agent(ua, touch) {
   const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch);
