@@ -80,6 +80,10 @@ window.SITE = {
        name     имя персонажа
        video    видео, MP4 H.264
        poster   обложка
+     Не менять после публикации:
+       id          постоянный номер эдита: по нему считаются лайки и статистика
+       slug        короткое имя в прямой ссылке, например dywess.com/?edit=hutao
+                   Если этих строк нет, сайт возьмёт имя файла видео
      По желанию (если строки нет или в кавычках пусто, сайт обойдётся без неё):
        game        название игры
        videoPhone  видео полегче для телефона
@@ -93,6 +97,7 @@ window.SITE = {
        tiktok      ссылка на этот эдит в TikTok */
   works: [
     {
+      id: 'yao-guang-1', slug: 'yaoguang-1',
       name: 'Yao Guang I', game: 'Honkai: Star Rail',
       video: 'works/yao-guang-1.mp4', videoPhone: 'works/yao-guang-1-phone.mp4', videoLite: 'works/yao-guang-1-lite.mp4',
       poster: 'works/yao-guang-1.webp', mini: 'works/yao-guang-1-mini.webp',
@@ -101,6 +106,7 @@ window.SITE = {
       views: '2.8M', likes: '397K', saves: '96K', tiktok: '',
     },
     {
+      id: 'yao-guang-2', slug: 'yaoguang-2',
       name: 'Yao Guang II', game: 'Honkai: Star Rail',
       video: 'works/yao-guang-2.mp4', videoPhone: 'works/yao-guang-2-phone.mp4', videoLite: 'works/yao-guang-2-lite.mp4',
       poster: 'works/yao-guang-2.webp', mini: 'works/yao-guang-2-mini.webp',
@@ -109,6 +115,7 @@ window.SITE = {
       views: '2.7M', likes: '362K', saves: '77K', tiktok: '',
     },
     {
+      id: 'yao-guang-3', slug: 'yaoguang-3',
       name: 'Yao Guang III', game: 'Honkai: Star Rail',
       video: 'works/yao-guang-3.mp4', videoPhone: 'works/yao-guang-3-phone.mp4', videoLite: 'works/yao-guang-3-lite.mp4',
       poster: 'works/yao-guang-3.webp', mini: 'works/yao-guang-3-mini.webp',
@@ -117,6 +124,7 @@ window.SITE = {
       views: '1.3M', likes: '267K', saves: '74K', tiktok: '',
     },
     {
+      id: 'hu-tao', slug: 'hutao',
       name: 'Hu Tao', game: 'Genshin Impact',
       video: 'works/hu-tao.mp4', videoPhone: 'works/hu-tao-phone.mp4', videoLite: 'works/hu-tao-lite.mp4',
       poster: 'works/hu-tao.webp', mini: 'works/hu-tao-mini.webp',
@@ -125,6 +133,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'vivian', slug: 'vivian',
       name: 'Vivian', game: 'Zenless Zone Zero',
       video: 'works/vivian.mp4', videoPhone: 'works/vivian-phone.mp4', videoLite: 'works/vivian-lite.mp4',
       poster: 'works/vivian.webp', mini: 'works/vivian-mini.webp',
@@ -133,6 +142,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'chisa', slug: 'chisa',
       name: 'Chisa', game: 'Wuthering Waves',
       video: 'works/chisa.mp4', videoPhone: 'works/chisa-phone.mp4', videoLite: 'works/chisa-lite.mp4',
       poster: 'works/chisa.webp', mini: 'works/chisa-mini.webp',
@@ -141,6 +151,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'cartethyia', slug: 'cartethyia',
       name: 'Cartethyia', game: 'Wuthering Waves',
       video: 'works/cartethyia.mp4', videoPhone: 'works/cartethyia-phone.mp4', videoLite: 'works/cartethyia-lite.mp4',
       poster: 'works/cartethyia.webp', mini: 'works/cartethyia-mini.webp',
@@ -149,6 +160,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'silver-wolf', slug: 'silver-wolf',
       name: 'Silver Wolf', game: 'Honkai: Star Rail',
       video: 'works/silver-wolf.mp4', videoPhone: 'works/silver-wolf-phone.mp4', videoLite: 'works/silver-wolf-lite.mp4',
       poster: 'works/silver-wolf.webp', mini: 'works/silver-wolf-mini.webp',
@@ -157,6 +169,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'furina', slug: 'furina',
       name: 'Furina', game: 'Genshin Impact',
       video: 'works/furina.mp4', videoPhone: 'works/furina-phone.mp4', videoLite: 'works/furina-lite.mp4',
       poster: 'works/furina.webp', mini: 'works/furina-mini.webp',
@@ -165,6 +178,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'carlotta', slug: 'carlotta',
       name: 'Carlotta', game: 'Wuthering Waves',
       video: 'works/carlotta.mp4', videoPhone: 'works/carlotta-phone.mp4', videoLite: 'works/carlotta-lite.mp4',
       poster: 'works/carlotta.webp', mini: 'works/carlotta-mini.webp',
@@ -173,6 +187,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'dahlia', slug: 'dahlia',
       name: 'Dahlia', game: 'Honkai: Star Rail',
       video: 'works/dahlia.mp4', videoPhone: 'works/dahlia-phone.mp4', videoLite: 'works/dahlia-lite.mp4',
       poster: 'works/dahlia.webp', mini: 'works/dahlia-mini.webp',
@@ -181,6 +196,7 @@ window.SITE = {
       views: '', likes: '', saves: '', tiktok: '',
     },
     {
+      id: 'perlica', slug: 'perlica',
       name: 'Perlica', game: 'Arknights: Endfield',
       video: 'works/perlica.mp4', videoPhone: 'works/perlica-phone.mp4', videoLite: 'works/perlica-lite.mp4',
       poster: 'works/perlica.webp', mini: 'works/perlica-mini.webp',
