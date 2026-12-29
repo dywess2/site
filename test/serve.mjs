@@ -1,0 +1,13 @@
+/* https-сервер: сайт из папки, api и admin из Miniflare. Для браузерной проверки */
+import https from 'https'; import fs from 'fs'; import { execSync } from 'child_process'; import path from 'path'; import { world, token } from './world.mjs';
+execSync('openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=dywess.com -keyout /tmp/k.pem -out /tmp/c.pem 2>/dev/null');
+const { mf, db } = await world(), jwt = await token(), T = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2', mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg' };
+export let apiUp = true; const root = process.env.SITE_DIR;
+https.createServer({ key: fs.readFileSync('/tmp/k.pem'), cert: fs.readFileSync('/tmp/c.pem') }, async (q, s) => { try {
+  const host = q.headers.host.split(':')[0], url = new URL(q.url, 'https://' + host);
+  if (host === 'dywess.com') { let f = path.join(root, decodeURIComponent(url.pathname)); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } const z = fs.statSync(f).size, h = { 'content-type': T[f.split('.').pop()] || 'text/plain', 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' }, r = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ''); if (r) { const a = +r[1], b = r[2] ? +r[2] : z - 1; s.writeHead(206, { ...h, 'content-range': `bytes ${a}-${b}/${z}`, 'content-length': b - a + 1 }); return fs.createReadStream(f, { start: a, end: b }).pipe(s); } s.writeHead(200, { ...h, 'content-length': z }); return fs.createReadStream(f).pipe(s); }
+  if (url.pathname === '/__sql') { const r = await db.prepare(url.searchParams.get('q')).all(); return s.end(JSON.stringify(r.results)); }
+  if (url.pathname === '/__cron') { await (await mf.getWorker('api')).scheduled({ cron: '*/15 * * * *' }); return s.end('ok'); }
+  const body = []; for await (const c of q) body.push(c); const h = { ...q.headers }; delete h.host; delete h.connection; delete h['content-length']; if (host.startsWith('admin') && !fs.existsSync('/tmp/loggedout')) h['cf-access-jwt-assertion'] = jwt;
+  const r = await mf.dispatchFetch(url.href, { method: q.method, headers: h, body: body.length ? Buffer.concat(body) : undefined, redirect: 'manual', cf: { country: 'UZ' } }); const o = Object.fromEntries(r.headers); delete o['content-encoding']; if (url.pathname === '/e') console.log(r.status, String(Buffer.concat(body))); s.writeHead(r.status, o); s.end(Buffer.from(await r.arrayBuffer()));
+} catch (e) { console.log(e.message); s.writeHead(500); s.end(); } }).listen(8443, () => console.log('ready'));

@@ -1,0 +1,5 @@
+node_modules
+.wrangler
+src/ui.gen.js
+dist/**/*.map
+dist/**/README.md

@@ -1,0 +1,13 @@
+{
+  // admin.dywess.com: панель. TEAM_DOMAIN, POLICY_AUD и ALLOWED_EMAILS хранятся как секреты в Cloudflare, не здесь
+  "name": "dwsy-studio",
+  "main": "src/admin.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": { "command": "node build.mjs" },
+  "routes": [{ "pattern": "admin.dywess.com", "custom_domain": true }],
+  "vars": { "HOST": "admin.dywess.com", "SITE": "https://dywess.com", "MAX_BEACONS": "35000" },
+  "d1_databases": [{ "binding": "DB", "database_name": "dwsy-studio", "database_id": "D1_ID", "migrations_dir": "migrations" }],
+  "observability": { "enabled": false }
+}

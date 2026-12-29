@@ -1,0 +1,21 @@
+{
+  "name": "dwsy-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dist": "wrangler deploy --dry-run --outdir dist/api -c wrangler.api.jsonc && wrangler deploy --dry-run --outdir dist/admin -c wrangler.admin.jsonc",
+    "test": "npm run dist && node test/run.mjs",
+    "deploy": "wrangler deploy -c wrangler.api.jsonc && wrangler deploy -c wrangler.admin.jsonc"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
+    "jose": "^6.3.1",
+    "miniflare": "^4.20260730.0",
+    "playwright-core": "^1.66.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "wrangler": "^4.177.0"
+  }
+}
