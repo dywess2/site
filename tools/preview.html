@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><!-- постер для превью ссылки, 1200×630. Снимается в assets/preview.jpg -->
+<style>@font-face{font-family:Sofia;src:url(../fonts/sofia-sans-extra-condensed-latin-800-normal.woff2)}@font-face{font-family:Tight;src:url(../fonts/inter-tight-latin-500-normal.woff2)}
+body{margin:0;width:1200px;height:630px;overflow:hidden;background:#060606;position:relative;color:#f1ebdf;font-family:Tight}canvas,.a{position:absolute}img{display:block;width:100%;height:100%;object-fit:cover}
+.lg{left:44px;top:34px;width:440px;height:auto}.no{font:800 330px/.8 Sofia;left:44px;top:0}.fr{background:var(--c);padding:10px;box-sizing:border-box}.ph{background:#f1ebdf;padding:9px;box-sizing:border-box}.ci{border-radius:50%;overflow:hidden;border:6px solid var(--c);box-sizing:border-box}.cu{overflow:hidden}.cu img{height:auto;position:absolute}
+h1{left:48px;top:262px;margin:0;font:800 74px/.88 Sofia;text-transform:uppercase}.u{font-size:27px;left:50px;top:408px;color:#c9c2b4}
+.fi{left:0;right:0;bottom:0;height:134px;background:#141210;display:flex;gap:8px;padding:17px 10px;box-sizing:border-box}.fi:before,.fi:after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#5b554c 0 12px,transparent 12px 24px)}.fi:before{top:5px}.fi:after{bottom:5px}.fi div{flex:1;position:relative;overflow:hidden}.fi img{filter:grayscale(1) brightness(.72)}.fi b{position:absolute;left:7px;bottom:3px;font:800 25px/1 Sofia}.fi .on{outline:4px solid var(--c)}.fi .on img{filter:none}</style>
+<body style="--c:#d9736c"><canvas width="1200" height="630"></canvas>
+<img class="a lg" src="../assets/dwsy.svg"><h1 class="a">Gacha &amp; Anime<br>Motion Editor</h1><div class="a u">dywess.com</div>
+<div class="a cu" style="left:398px;top:418px;width:260px;height:52px"><img src="../works/hu-tao-2.webp" style="top:-52px"></div>
+<div class="a ph" style="left:520px;top:22px;width:212px;height:212px;transform:rotate(-7deg)"><img src="../works/yao-guang-1.webp"></div>
+<div class="a fr" style="left:650px;top:52px;width:424px;height:424px"><img src="../works/hu-tao.webp"></div>
+<div class="a ph" style="left:990px;top:26px;width:196px;height:196px;transform:rotate(7deg)"><img src="../works/yao-guang-2.webp"></div>
+<div class="a ci" style="left:1010px;top:262px;width:164px;height:164px"><img src="../works/yao-guang-3.webp"></div>
+<div class="a fi"></div><script src="../config.js"></script><script>
+document.querySelector('.fi').innerHTML=SITE.works.slice(0,9).map((w,i)=>`<div class="${w.name=='Hu Tao'?'on':''}"><img src="../${w.mini}"><b>0${i+1}</b></div>`).join('');
+const c=document.querySelector('canvas').getContext('2d');c.fillStyle='#d9736c';c.globalAlpha=.75;for(let y=5,r=0;y<500;y+=11,r++)for(let x=r&1?11:5.5;x<1210;x+=11){const d=Math.hypot(x-862,y-264),e=Math.max(0,1-Math.abs(d-290)/210),s=e*e*4.4;if(s<.4||x<500&&y>250&&y<450)continue;const b=1+Math.sin(d*.024+Math.atan2(y-264,x-862)*3)*.022;c.beginPath();c.arc(862+(x-862)*b,264+(y-264)*b,s,0,7);c.fill()}
+</script>
